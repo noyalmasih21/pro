@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVerse - Stream Movies & TV Shows</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="project.css">
+</head>
+
+<body>
+    <style>  * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  :root {
+      --primary-color: #e50914;
+      --secondary-color: #141414;
+      --text-color: #ffffff;
+      --card-bg: #181818;
+      --hover-color: #f40612;
+      --accent-color: #46d369;
+  }
+
+  body {
+      background-color: var(--secondary-color);
+      color: var(--text-color);
+      overflow-x: hidden;
+  }
+
+  /* Header Styles */
+  header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 15px 40px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease;
+  }
+
+  header.scrolled {
+      background: rgba(20, 20, 20, 0.95);
+      backdrop-filter: blur(10px);
+  }
+
+  .logo {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--primary-color);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      text-shadow: 0 0 10px rgba(229, 9, 20, 0.7);
+      animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+      from {
+          text-shadow: 0 0 5px rgba(229, 9, 20, 0.7);
+      }
+
+      to {
+          text-shadow: 0 0 20px rgba(229, 9, 20, 0.9), 0 0 30px rgba(229, 9, 20, 0.5);
+      }
+  }
+
+  .logo i {
+      margin-right: 10px;
+      font-size: 36px;
+  }
+
+  nav ul {
+      display: flex;
+      list-style: none;
+  }
+
+  nav ul li {
+      margin: 0 15px;
+      position: relative;
+  }
+
+  nav ul li a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+      position: relative;
+  }
+
+  nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--primary-color);
+      transition: width 0.3s;
+  }
+
+  nav ul li a:hover {
+      color: var(--primary-color);
+  }
+
+  nav ul li a:hover::after {
+      width: 100%;
+  }
+
+  .search-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+  }
+
+  .search-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 8px 15px;
+      color: white;
+      width: 200px;
+      transition: all 0.3s;
+  }
+
+  .search-box:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.2);
+      width: 250px;
+      box-shadow: 0 0 15px rgba(229, 9, 20, 0.3);
+  }
+
+  .search-btn {
+      background: none;
+      border: none;
+      color: white;
+      margin-left: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: transform 0.3s;
+  }
+
+  .search-btn:hover {
+      transform: scale(1.2);
+      color: var(--primary-color);
+  }
+
+  .user-menu {
+      display: flex;
+      align-items: center;
+      position: relative;
+  }
+
+  .user-menu i {
+      margin-left: 20px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+  }
+
+  .user-menu i:hover {
+      color: var(--primary-color);
+      transform: scale(1.2);
+  }
+
+  .user-dropdown {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      background: rgba(20, 20, 20, 0.95);
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      width: 200px;
+      display: none;
+      z-index: 1001;
+  }
+
+  .user-dropdown.show {
+      display: block;
+  }
+
+  .user-dropdown a {
+      display: block;
+      padding: 12px 15px;
+      color: white;
+      text-decoration: none;
+      transition: background 0.3s;
+  }
+
+  .user-dropdown a:hover {
+      background: rgba(255, 255, 255, 0.1);
+  }
+
+  .user-dropdown a i {
+      margin-right: 10px;
+      color: var(--primary-color);
+  }
+
+  .user-dropdown .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 5px 0;
+  }
+
+  /* Hero Carousel */
+  .hero-carousel {
+      position: relative;
+      height: 75vh;
+      overflow: hidden;
+      margin-top: 70px;
+  }
+
+  .carousel-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      background-size: cover;
+      background-position: center;
+  }
+
+  .carousel-slide.active {
+      opacity: 1;
+  }
+
+  .carousel-slide::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 100%);
+      z-index: 1;
+  }
+
+  .carousel-content {
+      position: relative;
+      z-index: 2;
+      max-width: 600px;
+      padding: 0 40px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+  }
+
+  .carousel-title {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(to right, #ffffff, #e50914);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+      0% {
+          background-position: -500px 0;
+      }
+
+      100% {
+          background-position: 500px 0;
+      }
+  }
+
+  .carousel-description {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      line-height: 1.6;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+  }
+
+  .carousel-buttons {
+      display: flex;
+      gap: 20px;
+  }
+
+  .carousel-indicators {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+  }
+
+  .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s;
+  }
+
+  .indicator.active {
+      background-color: var(--primary-color);
+      transform: scale(1.2);
+  }
+
+  /* Section Styles */
+  .section {
+      padding: 30px 40px;
+      position: relative;
+  }
+
+  .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+  }
+
+  .section-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      position: relative;
+      display: inline-block;
+  }
+
+  .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 50px;
+      height: 3px;
+      background-color: var(--primary-color);
+  }
+
+  .section-link {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      transition: all 0.3s;
+  }
+
+  .section-link:hover {
+      transform: translateX(5px);
+  }
+
+  .section-link i {
+      margin-left: 5px;
+      transition: transform 0.3s;
+  }
+
+  .section-link:hover i {
+      transform: translateX(3px);
+  }
+
+  /* Movie Cards */
+  .movie-container {
+      display: flex;
+      overflow-x: auto;
+      gap: 15px;
+      padding-bottom: 15px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary-color) var(--secondary-color);
+      position: relative;
+  }
+
+  .movie-container::-webkit-scrollbar {
+      height: 8px;
+  }
+
+  .movie-container::-webkit-scrollbar-track {
+      background: var(--secondary-color);
+  }
+
+  .movie-container::-webkit-scrollbar-thumb {
+      background-color: var(--primary-color);
+      border-radius: 4px;
+  }
+
+  .movie-card {
+      flex: 0 0 auto;
+      width: 200px;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--card-bg);
+      transition: all 0.4s;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .movie-card:hover {
+      transform: scale(1.05) translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+      z-index: 10;
+  }
+
+  .movie-poster {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      transition: transform 0.5s;
+  }
+
+  .movie-card:hover .movie-poster {
+      transform: scale(1.1);
+  }
+
+  .movie-info {
+      padding: 12px;
+      background: linear-gradient(to top, var(--card-bg), rgba(24, 24, 24, 0.8));
+  }
+
+  .movie-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+  }
+
+  .movie-meta {
+      display: flex;
+      justify-content: space-between;
+      color: #aaa;
+      font-size: 0.9rem;
+  }
+
+  .movie-rating {
+      display: flex;
+      align-items: center;
+  }
+
+  .movie-rating i {
+      color: #f5c518;
+      margin-right: 5px;
+  }
+
+  .play-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+  }
+
+  .movie-card:hover .play-overlay {
+      opacity: 1;
+  }
+
+  .play-button {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(229, 9, 20, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s;
+  }
+
+  .play-button:hover {
+      background: var(--primary-color);
+      transform: scale(1.1);
+  }
+
+  .play-button i {
+      font-size: 20px;
+      color: white;
+  }
+
+  .info-button {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: all 0.3s;
+  }
+
+  .movie-card:hover .info-button {
+      opacity: 1;
+  }
+
+  .info-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+  }
+
+  .info-button i {
+      font-size: 18px;
+      color: white;
+  }
+
+  /* Categories */
+  .categories {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+  }
+
+  .category {
+      padding: 10px 25px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+  }
+
+  .category::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 100%;
+      background: var(--primary-color);
+      transition: width 0.3s;
+      z-index: -1;
+  }
+
+  .category:hover::before,
+  .category.active::before {
+      width: 100%;
+  }
+
+  .category:hover,
+  .category.active {
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(229, 9, 20, 0.3);
+  }
+
+  /* Footer */
+  footer {
+      background-color: #0a0a0a;
+      padding: 50px 40px 20px;
+      position: relative;
+      overflow: hidden;
+  }
+
+  footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(to right, var(--primary-color), var(--accent-color), var(--primary-color));
+      background-size: 200% 100%;
+      animation: gradient 3s ease infinite;
+  }
+
+  @keyframes gradient {
+      0% {
+          background-position: 0% 50%;
+      }
+
+      50% {
+          background-position: 100% 50%;
+      }
+
+      100% {
+          background-position: 0% 50%;
+      }
+  }
+
+  .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px;
+      margin-bottom: 30px;
+  }
+
+  .footer-column h3 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+      position: relative;
+      display: inline-block;
+  }
+
+  .footer-column h3::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 30px;
+      height: 2px;
+      background-color: var(--primary-color);
+  }
+
+  .footer-column ul {
+      list-style: none;
+  }
+
+  .footer-column ul li {
+      margin-bottom: 10px;
+      position: relative;
+      padding-left: 15px;
+  }
+
+  .footer-column ul li::before {
+      content: '▶';
+      position: absolute;
+      left: 0;
+      color: var(--primary-color);
+      font-size: 10px;
+      top: 5px;
+  }
+
+  .footer-column ul li a {
+      color: #aaa;
+      text-decoration: none;
+      transition: all 0.3s;
+  }
+
+  .footer-column ul li a:hover {
+      color: var(--text-color);
+      transform: translateX(5px);
+  }
+
+  .footer-bottom {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid #333;
+      color: #777;
+      font-size: 0.9rem;
+  }
+
+  /* Modal */
+  .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+  }
+
+  .modal-content {
+      position: relative;
+      width: 90%;
+      max-width: 1200px;
+      background-color: var(--secondary-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      animation: modalFadeIn 0.5s;
+  }
+
+  @keyframes modalFadeIn {
+      from {
+          opacity: 0;
+          transform: scale(0.8);
+      }
+
+      to {
+          opacity: 1;
+          transform: scale(1);
+      }
+  }
+
+  .modal-header {
+      position: relative;
+      height: 400px;
+      background-size: cover;
+      background-position: center;
+  }
+
+  .modal-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 150px;
+      background: linear-gradient(to top, var(--secondary-color), transparent);
+  }
+
+  .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s;
+  }
+
+  .modal-close:hover {
+      background: var(--primary-color);
+      transform: rotate(90deg);
+  }
+
+  .modal-body {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 30px;
+      position: relative;
+      top: -50px;
+  }
+
+  .modal-left {
+      flex: 1;
+      min-width: 300px;
+      padding-right: 20px;
+  }
+
+  .modal-right {
+      flex: 1;
+      min-width: 300px;
+  }
+
+  .modal-title {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      background: linear-gradient(to right, #ffffff, #e50914);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+  }
+
+  .modal-meta {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+      color: #aaa;
+  }
+
+  .modal-description {
+      line-height: 1.6;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+  }
+
+  .modal-buttons {
+      display: flex;
+      gap: 15px;
+  }
+
+  /* Trailer Section */
+  .trailer-section {
+      background-color: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+  }
+
+  .trailer-title {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      color: var(--primary-color);
+  }
+
+  .trailer-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      /* 16:9 aspect ratio */
+      height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      flex-grow: 1;
+  }
+
+  .trailer-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+  }
+
+  .no-trailer {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      color: #aaa;
+      font-size: 1.2rem;
+  }
+
+  /* Login/Register Modal */
+  .auth-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+  }
+
+  .auth-content {
+      position: relative;
+      width: 90%;
+      max-width: 450px;
+      background-color: var(--secondary-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      animation: modalFadeIn 0.5s;
+  }
+
+  .auth-header {
+      padding: 20px;
+      background: linear-gradient(to right, var(--primary-color), var(--hover-color));
+      text-align: center;
+  }
+
+  .auth-header h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+  }
+
+  .auth-tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.3);
+  }
+
+  .auth-tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+  }
+
+  .auth-tab.active {
+      background: var(--primary-color);
+  }
+
+  .auth-body {
+      padding: 30px;
+  }
+
+  .form-group {
+      margin-bottom: 20px;
+  }
+
+  .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+  }
+
+  .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.3s;
+  }
+
+  .form-control:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--primary-color);
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+  }
+
+  .btn-auth {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+  }
+
+  .btn-auth:hover {
+      background: var(--hover-color);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4);
+  }
+
+  .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #aaa;
+  }
+
+  .auth-footer a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+  }
+
+  .auth-footer a:hover {
+      text-decoration: underline;
+  }
+
+  .auth-message {
+      padding: 10px 15px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+      text-align: center;
+      display: none;
+  }
+
+  .auth-message.success {
+      background: rgba(70, 211, 105, 0.2);
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+  }
+
+  .auth-message.error {
+      background: rgba(229, 9, 20, 0.2);
+      border: 1px solid var(--primary-color);
+      color: var(--primary-color);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+      header {
+          padding: 15px 20px;
+      }
+
+      nav ul {
+          display: none;
+      }
+
+      .hero-carousel {
+          height: 60vh;
+      }
+
+      .carousel-title {
+          font-size: 2.5rem;
+      }
+
+      .carousel-content {
+          padding: 0 20px;
+      }
+
+      .section {
+          padding: 20px;
+      }
+
+      .movie-card {
+          width: 150px;
+      }
+
+      .movie-poster {
+          height: 225px;
+      }
+
+      .modal-body {
+          flex-direction: column;
+      }
+
+      .modal-left,
+      .modal-right {
+          width: 100%;
+          padding-right: 0;
+      }
+
+      .modal-title {
+          font-size: 1.8rem;
+      }
+  }
+
+  /* Loading Spinner */
+  .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 200px;
+  }
+
+  .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      border-top-color: var(--primary-color);
+      animation: spin 1s ease-in-out infinite;
+  }
+
+  @keyframes spin {
+      to {
+          transform: rotate(360deg);
+      }
+  }
+
+  /* Notification Toast */
+  .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: rgba(20, 20, 20, 0.9);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 5px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      border-left: 4px solid var(--primary-color);
+      transform: translateX(150%);
+      transition: transform 0.3s ease-out;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+  }
+
+  .toast.show {
+      transform: translateX(0);
+  }
+
+  .toast i {
+      margin-right: 10px;
+      color: var(--primary-color);
+  }
+
+  /* Button Styles */
+  .btn {
+      padding: 12px 25px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.3s;
+      border: none;
+      font-size: 1rem;
+      position: relative;
+      overflow: hidden;
+  }
+
+  .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+  }
+
+  .btn:hover::before {
+      left: 100%;
+  }
+
+  .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+      box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+  }
+
+  .btn-primary:hover {
+      background-color: var(--hover-color);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(229, 9, 20, 0.6);
+  }
+
+  .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: white;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-3px);
+  }
+
+  .btn i {
+      margin-right: 10px;
+  }
+
+  /* Trailer Modal */
+  .trailer-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.95);
+      z-index: 4000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+  }
+
+  .trailer-modal-content {
+      position: relative;
+      width: 90%;
+      max-width: 900px;
+      background-color: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      animation: modalFadeIn 0.5s;
+  }
+
+  .trailer-modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s;
+  }
+
+  .trailer-modal-close:hover {
+      background: var(--primary-color);
+      transform: rotate(90deg);
+  }
+
+  .trailer-modal-body {
+      position: relative;
+      padding-bottom: 56.25%;
+      /* 16:9 aspect ratio */
+      height: 0;
+      overflow: hidden;
+  }
+
+  .trailer-modal-body iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+  }
+
+  /* Error message style */
+  .error-message {
+      color: #e50914;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.2rem;
+  }
+  </style>
+
+    <!-- Header -->
+    <header id="header">
+        <a href="#" class="logo">
+            <i class="fas fa-film"></i> CineVerse
+        </a>
+
+        <nav>
+            <ul>
+                <li><a href="#" data-section="home">Home</a></li>
+                <li><a href="#" data-section="movies">Movies</a></li>
+                <li><a href="#" data-section="tvshows">TV Shows</a></li>
+                <li><a href="#" data-section="webseries">Web Series</a></li>
+                <li><a href="#" data-section="documentaries">Documentaries</a></li>
+                <li><a href="#" id="myListLink" style="display: none;">My List</a></li>
+            </ul>
+        </nav>
+
+        <div class="search-container">
+            <input type="text" class="search-box" placeholder="Search movies, shows..." id="searchInput">
+            <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+        </div>
+
+        <div class="user-menu">
+            <i class="fas fa-bell"></i>
+            <i class="fas fa-user-circle" id="userIcon"></i>
+            <div class="user-dropdown" id="userDropdown">
+                <a href="#" id="profileLink"><i class="fas fa-user"></i> Profile</a>
+                <a href="#" id="settingsLink"><i class="fas fa-cog"></i> Settings</a>
+                <div class="divider"></div>
+                <a href="#" id="logoutLink"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Carousel -->
+    <div class="hero-carousel" id="heroCarousel">
+        <!-- Carousel slides will be added here dynamically -->
+        <div class="carousel-indicators" id="carouselIndicators">
+            <!-- Indicators will be added here dynamically -->
+        </div>
+    </div>
+
+    <!-- Trending Now Section -->
+    <section class="section" id="trendingSection">
+        <div class="section-header">
+            <h2 class="section-title">Trending Now</h2>
+            <a href="#" class="section-link">See All <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="movie-container" id="trendingMovies">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Movies Section -->
+    <section class="section" id="moviesSection">
+        <div class="section-header">
+            <h2 class="section-title">Popular Movies</h2>
+            <a href="#" class="section-link">See All <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="movie-container" id="popularMovies">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Rated Section -->
+    <section class="section" id="topRatedSection">
+        <div class="section-header">
+            <h2 class="section-title">Top Rated</h2>
+            <a href="#" class="section-link">See All <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="movie-container" id="topRatedMovies">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Action Movies Section -->
+    <section class="section" id="actionSection">
+        <div class="section-header">
+            <h2 class="section-title">Action Movies</h2>
+            <a href="#" class="section-link">See All <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="movie-container" id="actionMovies">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TV Shows Section -->
+    <section class="section" id="tvshowsSection" style="display: none;">
+        <div class="section-header">
+            <h2 class="section-title">Popular TV Shows</h2>
+            <a href="#" class="section-link">See All <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="movie-container" id="popularTVShows">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Web Series Section -->
+    <section class="section" id="webseriesSection" style="display: none;">
+        <div class="section-header">
+            <h2 class="section-title">Trending Web Series</h2>
+            <a href="#" class="section-link">See All <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="movie-container" id="trendingWebSeries">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section">
+        <h2 class="section-title">Browse by Category</h2>
+        <div class="categories">
+            <div class="category active" data-genre="all">All</div>
+            <div class="category" data-genre="28">Action</div>
+            <div class="category" data-genre="35">Comedy</div>
+            <div class="category" data-genre="18">Drama</div>
+            <div class="category" data-genre="27">Horror</div>
+            <div class="category" data-genre="878">Sci-Fi</div>
+            <div class="category" data-genre="10749">Romance</div>
+            <div class="category" data-genre="53">Thriller</div>
+            <div class="category" data-genre="99">Documentary</div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>CineVerse</h3>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>Help</h3>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Account</a></li>
+                    <li><a href="#">Plans</a></li>
+                    <li><a href="#">Gift Cards</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>Legal</h3>
+                <ul>
+                    <li><a href="#">Terms of Use</a></li>
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Cookie Preferences</a></li>
+                    <li><a href="#">Corporate Information</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>Connect</h3>
+                <ul>
+                    <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+                    <li><a href="#"><i class="fab fa-twitter"></i> Twitter</a></li>
+                    <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+                    <li><a href="#"><i class="fab fa-youtube"></i> YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2023 CineVerse. All rights reserved. This site is not affiliated with the official CineVerse.</p>
+        </div>
+    </footer>
+
+    <!-- Movie Detail Modal -->
+    <div class="modal" id="movieModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <div class="modal-header" id="modalHeader">
+                <!-- Background image will be set here -->
+            </div>
+            <div class="modal-body">
+                <div class="modal-left">
+                    <h2 class="modal-title" id="modalTitle">Movie Title</h2>
+                    <div class="modal-meta">
+                        <span id="modalYear">2023</span>
+                        <span id="modalRating">8.5</span>
+                        <span id="modalDuration">2h 15m</span>
+                    </div>
+                    <p class="modal-description" id="modalDescription">
+                        Movie description will be loaded here.
+                    </p>
+                    <div class="modal-buttons">
+                        <a href="#" class="btn btn-primary" id="playMovieBtn"><i class="fas fa-play"></i> Play</a>
+                        <a href="#" class="btn btn-secondary" id="addToListBtn"><i class="fas fa-plus"></i> Add to
+                            List</a>
+                    </div>
+                </div>
+                <div class="modal-right">
+                    <div class="trailer-section" id="trailerSection">
+                        <h3 class="trailer-title">Trailer</h3>
+                        <div class="trailer-container">
+                            <iframe id="trailerFrame" src="" frameborder="0" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trailer Only Modal -->
+    <div class="trailer-modal" id="trailerModal">
+        <div class="trailer-modal-content">
+            <button class="trailer-modal-close" id="closeTrailerModal">&times;</button>
+            <div class="trailer-modal-body">
+                <iframe id="trailerOnlyFrame" src="" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-content">
+            <div class="auth-header">
+                <h2>Welcome to CineVerse</h2>
+            </div>
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="loginTab">Login</div>
+                <div class="auth-tab" id="registerTab">Register</div>
+            </div>
+            <div class="auth-body">
+                <div class="auth-message" id="authMessage"></div>
+
+                <!-- Login Form -->
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" class="form-control" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn-auth">Login</button>
+                    <div class="auth-footer">
+                        Don't have an account? <a href="#" id="showRegister">Register</a>
+                    </div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label for="registerName">Full Name</label>
+                        <input type="text" class="form-control" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" class="form-control" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" class="form-control" id="registerPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn-auth">Register</button>
+                    <div class="auth-footer">
+                        Already have an account? <a href="#" id="showLogin">Login</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Added to your list!</span>
+    </div>
+    <script src="project.js"></script>
+
+
+</body>
+
+</html>
